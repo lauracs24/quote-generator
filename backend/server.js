@@ -2,7 +2,7 @@
 import express from "express";
 
 const app = express();
-const port = 3000;
+const port = Number(process.env.PORT || 3000);
 
 const quotes = [
   {
@@ -22,8 +22,32 @@ function pickRandomQuote() {
 
 app.get("/", (req, res) => {
   console.error("Received a request for a quote");
-  const { quote, author } = pickRandomQuote();
-  res.send(`"${quote}" -${author}`);
+  res.json(pickRandomQuote());
+});
+
+// curl --data sends a form content type even when the body contains JSON.
+const readQuote = express.json({
+  type: ["application/json", "application/x-www-form-urlencoded", "text/plain"],
+});
+
+app.post("/", readQuote, (req, res) => {
+  const { quote, author } = req.body ?? {};
+  if (typeof quote !== "string" || typeof author !== "string") {
+    return res.status(400).send("The quote and author must both be strings.");
+  }
+  if (!quote.trim() || !author.trim()) {
+    return res.status(400).send("Please enter both a quote and an author.");
+  }
+
+  quotes.push({ quote, author });
+  res.send("ok");
+});
+
+app.use((error, req, res, next) => {
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).send("Please send valid JSON.");
+  }
+  next(error);
 });
 
 app.listen(port, "127.0.0.1", () => {
