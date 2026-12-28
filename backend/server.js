@@ -15,14 +15,17 @@ const quotes = [
   },
 ];
 
-function pickRandomQuote() {
-  const index = Math.floor(Math.random() * quotes.length);
-  return quotes[index];
+function pickRandomQuote(previousQuote) {
+  const choices = quotes.filter((item) => item.quote !== previousQuote);
+  const index = Math.floor(Math.random() * choices.length);
+  return choices[index];
 }
 
 app.get("/", (req, res) => {
   console.error("Received a request for a quote");
-  res.json(pickRandomQuote());
+  // The frontend runs on a different port, so allow it to read this public response.
+  res.set("Access-Control-Allow-Origin", "*");
+  res.json(pickRandomQuote(req.query.exclude));
 });
 
 // curl --data sends a form content type even when the body contains JSON.
