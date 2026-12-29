@@ -1,4 +1,8 @@
-const api = "http://127.0.0.1:3000/";
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const api = isLocal
+  ? "http://127.0.0.1:3000/"
+  : "https://crbkoh4vahdoygcgph3ybx4j.trainees.hosting.cyf.academy/";
+
 const quote = document.querySelector("#quote");
 const author = document.querySelector("#author");
 const nextButton = document.querySelector("#next");
