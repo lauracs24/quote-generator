@@ -3,6 +3,7 @@ import express from "express";
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || "127.0.0.1";
 
 const quotes = [
   {
@@ -53,6 +54,6 @@ app.use((error, req, res, next) => {
   next(error);
 });
 
-app.listen(port, "127.0.0.1", () => {
+app.listen(port, host, () => {
   console.error(`Quote server listening on port ${port}`);
 });
